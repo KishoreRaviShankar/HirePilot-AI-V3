@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ app_name }}</title><link rel="icon" href="/static/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><img class="brandmark" src="/static/logo.svg" alt="HirePilot rocket logo"><div><b>HirePilot</b><small>CAREER INTELLIGENCE</small></div></div>
+ <button id="menuToggle" class="mini menu-toggle" aria-expanded="false" aria-controls="mainNav">☰ Menu</button><nav id="mainNav">
+  <a class="active" href="#overview">▦ <span>Overview</span></a>
+  <a href="#profile">◉ <span>My Profile</span></a>
+  <a href="#jobs">⌕ <span>Job Discovery</span></a>
+  <a href="#sources">◉ <span>Discovery Sources</span></a>
+  <a href="#matches">✦ <span>Job Matches</span></a>
+  <a href="#resume-tools">▤ <span>Resume Optimization</span></a>
+  <a href="#cover-letters">✉ <span>Cover Letters</span></a>
+  <a href="#interview">◎ <span>Interview Prep</span></a>
+  <a href="#applications">▣ <span>Applications</span></a>
+  <a href="#insights">◷ <span>Career Insights</span></a>
+ 
+ </nav>
+ <div class="sidebottom"><div class="agentpulse"></div><div><b>AI agents ready</b><small>Multi-model orchestration</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><span class="eyebrow">YOUR CAREER, IN MOTION</span><h1>Career command center</h1></div><div class="topright"><span class="live"><i></i> SYSTEM ONLINE</span><button id="themeToggle" class="mini" type="button">Light mode</button></div></header>
+<section id="overview" class="hero">
+ <div><span class="eyebrow light">WELCOME TO HIREPILOT AI</span><h2>Make your next move<br><em>your best move.</em></h2><p>Your AI career team finds opportunities, understands your strengths and prepares applications that sound like you.</p><a class="button white" href="#jobs">Explore opportunities <b>→</b></a></div>
+ <div class="orbit"><div class="orbitring"></div><div class="orbitcore">✦</div><span class="orb o1">MATCH</span><span class="orb o2">WRITE</span><span class="orb o3">ANALYZE</span><span class="orb o4">TRACK</span></div>
+</section>
+<section class="stats">
+ <div class="stat"><span>JOBS IN YOUR PIPELINE</span><b id="totalJobs">—</b><small>Saved opportunities</small></div>
+ <div class="stat"><span>APPLICATIONS</span><b id="totalApps">—</b><small>Tracked in one place</small></div>
+ <div class="stat"><span>AVERAGE MATCH</span><b id="avgMatch">—</b><small>Across your matches</small></div>
+ <div class="stat"><span>PROFILE STATUS</span><b id="profileStatus" class="statusword">Not set</b><small id="profileSub">Upload a resume to begin</small></div>
+</section>
+<section id="profile" class="panel">
+ <div class="sectionhead"><div><span class="eyebrow">01 / CANDIDATE INTELLIGENCE</span><h3>Your professional profile</h3><p>Upload your latest resume. HirePilot extracts verified skills and experience.</p></div><span class="tag">PROFILE AGENT</span></div>
+ <div class="uploadrow"><label class="dropzone" for="resumeFile"><div class="uploadicon">↑</div><b>Drop your resume here or browse</b><small>PDF, DOCX or TXT · Up to 12 MB</small><input id="resumeFile" type="file" accept=".pdf,.docx,.txt"></label><button class="button primary" onclick="uploadResume()">Analyze resume <span>→</span></button></div>
+ <button onclick="editProfile()">Review / edit profile</button> <button onclick="retryProfile()">Retry AI analysis</button><div id="profileResult" class="result hidden"></div>
+</section>
+<section id="jobs" class="panel">
+ <div class="sectionhead"><div><span class="eyebrow">02 / OPPORTUNITY DISCOVERY</span><h3>Find your next opportunity</h3><p>Discover public listings, filter opportunities and compare your evidence-based fit.</p></div><span class="tag">DISCOVERY + MATCH AGENTS</span></div>
+ <div class="formgrid">
+  <label>Job title<input id="jobTitle" placeholder="e.g. Junior Data Analyst"></label>
+  <label>Company<input id="company" placeholder="Company name"></label>
+  <label>Location<input id="location" placeholder="Remote / Chennai / Bengaluru"></label>
+  <label>Job URL<input id="jobUrl" placeholder="https://company.com/careers/..."></label>
+  <label class="wide">Job description<textarea id="jobDescription" rows="5" placeholder="Paste the full job description, including responsibilities and requirements..."></textarea></label>
+  <div class="wide formactions"><button class="button primary" onclick="addJob()">Save job <span>＋</span></button><label class="button secondary filebutton">Import CSV<input type="file" id="csvFile" accept=".csv" onchange="importCSV()"></label><button class="button secondary" onclick="discoverFeeds()">Discover jobs ↻</button></div>
+ </div>
+ <div class="filtergrid">
+  <input id="filterQ" placeholder="Title, keywords or company" oninput="debouncedJobs()">
+  <input id="filterSkills" placeholder="Skills">
+  <input id="filterLocation" placeholder="Location">
+  <input id="filterCompany" placeholder="Company">
+  <input id="filterSource" placeholder="Source">
+  <input id="filterExperience" placeholder="Experience level">
+  <select id="filterRemote"><option value="">Any work mode</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+  <select id="filterEmployment"><option value="">Any employment</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select>
+  <select id="filterDate"><option value="">Any date</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
+  <select id="filterSort"><option value="recent">Most recent</option><option value="best_match">Best AI match</option><option value="company">Company name</option></select>
+  <button class="button secondary" onclick="loadJobs()">Apply filters</button>
+ </div>
+ <div id="discoverySummary" class="result hidden"></div>
+ <div class="joblisthead"><h4>Discovered opportunities</h4><button class="textbutton" onclick="loadJobs()">Refresh list ↻</button></div><div id="jobsList" class="joblist"><div class="empty">Discover jobs or add a role manually.</div></div>
+ <div id="jobPagination" class="pagination"></div>
+</section>
+<section id="sources" class="panel">
+ <div class="sectionhead"><div><span class="eyebrow">03 / CONNECTED OPPORTUNITY NETWORK</span><h3>Job Discovery Sources</h3><p>Manage built-in job APIs and your own permitted RSS/Atom feeds.</p></div><span class="tag">SOURCE CONTROL</span></div>
+ <div class="sourceform"><label>Feed name<input id="sourceName" placeholder="My company careers feed"></label><label>HTTPS RSS/Atom URL<input id="sourceUrl" placeholder="https://example.com/jobs.xml"></label><button class="button primary" onclick="addSource()">Add feed</button></div>
+ <div id="sourcesList" class="source-list"></div>
+</section>
+<section id="applications" class="panel">
+ <div class="sectionhead"><div><span class="eyebrow">03 / APPLICATION COMMAND</span><h3>Your application tracker</h3><p>Every draft, review, interview and offer in one view.</p></div><span class="tag">TRACKING AGENT</span></div>
+ <div id="applicationsList" class="tablewrap"><div class="empty">No applications yet. Prepare a draft from a matched job.</div></div>
+</section>
+<section id="insights" class="panel">
+ <div class="sectionhead"><div><span class="eyebrow">04 / CAREER INTELLIGENCE</span><h3>Career insights</h3><p>Understand your pipeline and where to focus next.</p></div><span class="tag">ANALYTICS AGENT</span></div>
+ <div id="insightBox" class="insightsgrid"><div class="insight">Your application insights will appear here.</div></div><button class="button primary" onclick="careerRecommendations()">Generate AI career recommendations</button><label class="saved-label">Saved career reports<select id="savedCareer"></select></label><div id="careerResult" class="result"></div>
+</section>
+<section id="matches" class="panel"><div class="sectionhead"><div><span class="eyebrow">04 / ROLE FIT</span><h3>Job Matches</h3><p>Run explainable compatibility analysis from any job card.</p></div><span class="tag">MATCH AGENT</span></div><div id="matchesList" class="draft-list"><div class="empty">Choose Match on a job listing to see evidence, strengths and skill gaps.</div></div></section>
+<section id="resume-tools" class="panel"><div class="sectionhead"><div><span class="eyebrow">05 / RESUME STUDIO</span><h3>Resume Optimization</h3><p>Generate factual, ATS-friendly resume content for a selected role.</p></div><span class="tag">RESUME AGENT</span></div><div id="resumeDrafts" class="draft-list"><div class="empty">Choose Prepare on a job listing to create a tailored resume draft. All claims must remain supported by your profile.</div></div></section>
+<section id="cover-letters" class="panel"><div class="sectionhead"><div><span class="eyebrow">06 / PERSONALIZED WRITING</span><h3>Cover Letters</h3><p>Role-specific drafts based on your saved profile and the real job description.</p></div><span class="tag">WRITING AGENT</span></div><div id="coverLetterDrafts" class="draft-list"><div class="empty">Cover letters generated with application drafts will appear here.</div></div></section>
+<section id="interview" class="panel"><div class="sectionhead"><div><span class="eyebrow">07 / INTERVIEW COACH</span><h3>Interview Preparation</h3><p>Practice technical and HR questions with evidence-led answer outlines.</p></div><span class="tag">INTERVIEW AGENT</span></div><div class="sourceform"><label>Job ID<input id="interviewJobId" type="number" min="1" placeholder="Select a saved job ID"></label><button class="button primary" onclick="interviewPrep()">Generate questions</button></div><label class="saved-label">Saved interviews<select id="savedInterview"></select></label><div id="interviewResult" class="result"></div></section>
+
+<footer>HIREPILOT AI <span>Built for thoughtful, human-approved career moves.</span><a href="/docs">API documentation ↗</a></footer>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal hidden"><div class="modalcard"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
+<script src="/static/app.js"></script>
+</body></html>
